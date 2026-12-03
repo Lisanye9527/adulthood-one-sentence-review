@@ -1,0 +1,39 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+// The fixed review line for this entry. It is a single-sentence
+// product review of adulthood, written exactly as decided.
+const REVIEW =
+  '1/5 stars: Terrible subscription model, zero customer support, and the "free trial" of childhood ended without my consent.';
+
+const OUTPUT_PATH = "/output/entry.txt";
+const MAX_WORDS = 25;
+
+function countWords(text: string): number {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) {
+    return 0;
+  }
+  return trimmed.split(/\s+/).length;
+}
+
+function assertValid(text: string): void {
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("review must stay on a single line");
+  }
+  const words = countWords(text);
+  if (words === 0) {
+    throw new Error("review must not be empty");
+  }
+  if (words > MAX_WORDS) {
+    throw new Error(`review has ${words} words, over the ${MAX_WORDS} word limit`);
+  }
+}
+
+function main(): void {
+  assertValid(REVIEW);
+  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+  writeFileSync(OUTPUT_PATH, REVIEW, "utf8");
+}
+
+main();
