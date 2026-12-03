@@ -8,6 +8,8 @@ const REVIEW =
 
 const OUTPUT_PATH = "/output/entry.txt";
 const MAX_WORDS = 25;
+const MIN_CHARS = 1;
+const MAX_CHARS = 160;
 
 function countWords(text: string): number {
   const trimmed = text.trim();
@@ -20,6 +22,14 @@ function countWords(text: string): number {
 function assertValid(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("review must stay on a single line");
+  }
+  if (text.trim().length === 0) {
+    throw new Error("review must not be only whitespace");
+  }
+  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
+    throw new Error(
+      `review has ${text.length} characters, outside the ${MIN_CHARS}-${MAX_CHARS} gate`,
+    );
   }
   const words = countWords(text);
   if (words === 0) {
