@@ -19,6 +19,11 @@ function countWords(text: string): number {
   return trimmed.split(/\s+/).length;
 }
 
+function countSentenceEnders(text: string): number {
+  const matches = text.match(/[.!?]/g);
+  return matches === null ? 0 : matches.length;
+}
+
 function assertValid(text: string): void {
   if (text.includes("\n") || text.includes("\r")) {
     throw new Error("review must stay on a single line");
@@ -38,12 +43,19 @@ function assertValid(text: string): void {
   if (words > MAX_WORDS) {
     throw new Error(`review has ${words} words, over the ${MAX_WORDS} word limit`);
   }
+  // The rating prefix "1/5" carries no sentence ender, so a true
+  // one-sentence review ends with exactly one terminator.
+  if (countSentenceEnders(text) !== 1 || !text.endsWith(".")) {
+    throw new Error("review must be exactly one sentence ending in a period");
+  }
 }
 
 function main(): void {
   assertValid(REVIEW);
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, REVIEW, "utf8");
+  const summary = `${countWords(REVIEW)} words, ${REVIEW.length} characters`;
+  console.log(`wrote ${OUTPUT_PATH}: ${summary}`);
 }
 
 main();
